@@ -1,0 +1,15 @@
+{
+  "name": "daily-ops-tracker",
+  "version": "1.0.0",
+  "description": "Local-first daily operations, habit, and job-hunt tracker",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
