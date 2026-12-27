@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daily Ops & Job-Hunt Tracker</title>
+    <meta
+      name="description"
+      content="Local-first cockpit for daily habits, job applications, follow-up alerts, and study time logs."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121418'/%3E%3Cpath d='M8 20.5 13.2 12l4.1 6.2L20.8 13 24 20.5' fill='none' stroke='%23e0a14a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">Local-first cockpit</p>
+          <h1>Daily Ops & Job-Hunt Tracker</h1>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <p id="today-label" class="today-label"></p>
+        <p class="storage-note">All data stays in this browser</p>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Tracker sections">
+      <a href="#checkin">Check-in</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#focus">Focus log</a>
+      <a href="#exports">Exports</a>
+    </nav>
+
+    <main id="main">
+      <section id="checkin" class="panel" aria-labelledby="checkin-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">01 · Daily ops</p>
+            <h2 id="checkin-title">Check-in & streaks</h2>
+          </div>
+          <div class="stat-row" id="streak-stats"></div>
+        </div>
+
+        <div class="checkin-toolbar">
+          <label>
+            Check-in date
+            <input id="checkin-date" type="date" />
+          </label>
+          <button type="button" class="ghost" id="jump-today">Today</button>
+        </div>
+
+        <ul id="habit-list" class="habit-list"></ul>
+
+        <form id="habit-form" class="inline-form">
+          <label class="grow">
+            New habit
+            <input id="habit-name" name="name" type="text" maxlength="80" placeholder="e.g. Review 10 flashcards" required />
+          </label>
+          <button type="submit">Add habit</button>
+        </form>
+
+        <div class="heatmap-block">
+          <div class="heatmap-head">
+            <h3>14-day completion</h3>
+            <p>Each cell is the share of habits checked that day.</p>
+          </div>
+          <div id="heatmap" class="heatmap" role="img" aria-label="14-day habit completion heatmap"></div>
+        </div>
+      </section>
+
+      <section id="pipeline" class="panel" aria-labelledby="pipeline-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">02 · Job hunt</p>
+            <h2 id="pipeline-title">Application pipeline</h2>
+          </div>
+          <div class="stat-row" id="pipeline-stats"></div>
+        </div>
+
+        <div class="pipeline-toolbar">
+          <label>
+            Follow up after
+            <span class="inline-number">
+              <input id="followup-days" type="number" min="0" max="90" step="1" />
+              days
+            </span>
+          </label>
+          <button type="button" id="filter-followups" class="ghost" aria-pressed="false">
+            Show follow-ups due
+          </button>
+        </div>
+
+        <form id="application-form" class="stack-form">
+          <input type="hidden" id="application-id" />
+          <div class="form-grid">
+            <label>
+              Company
+              <input id="app-company" name="company" type="text" maxlength="80" required />
+            </label>
+            <label>
+              Role
+              <input id="app-role" name="role" type="text" maxlength="80" required />
+            </label>
+            <label>
+              Status
+              <select id="app-status" name="status">
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+                <option>Ghosted</option>
+              </select>
+            </label>
+            <label>
+              Date applied
+              <input id="app-applied" name="dateApplied" type="date" required />
+            </label>
+            <label>
+              Last contact
+              <input id="app-contact" name="lastContact" type="date" />
+            </label>
+            <label>
+              Link
+              <input id="app-link" name="link" type="url" placeholder="https://" />
+            </label>
+          </div>
+          <label>
+            Notes
+            <textarea id="app-notes" name="notes" rows="2" maxlength="500" placeholder="Recruiter name, next step, salary band…"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" id="application-submit">Add application</button>
+            <button type="button" class="ghost" id="application-cancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Applied</th>
+                <th>Last contact</th>
+                <th>Follow-up</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="application-rows"></tbody>
+          </table>
+          <p id="application-empty" class="empty" hidden>No applications yet. Add the first role above.</p>
+        </div>
+      </section>
+
+      <section id="focus" class="panel" aria-labelledby="focus-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">03 · Study & ops</p>
+            <h2 id="focus-title">Focus / study log</h2>
+          </div>
+          <div class="stat-row" id="focus-stats"></div>
+        </div>
+
+        <form id="time-form" class="stack-form">
+          <div class="form-grid">
+            <label>
+              Date
+              <input id="time-date" type="date" required />
+            </label>
+            <label>
+              Category
+              <select id="time-category">
+                <option>Job Hunt</option>
+                <option>WQU Labs</option>
+                <option>Ops Projects</option>
+                <option>Content</option>
+              </select>
+            </label>
+            <label>
+              Minutes
+              <input id="time-minutes" type="number" min="1" max="960" step="1" required />
+            </label>
+            <label>
+              Note
+              <input id="time-note" type="text" maxlength="120" placeholder="Optional" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Log time block</button>
+          </div>
+        </form>
+
+        <div class="totals-grid" id="time-totals"></div>
+        <ul id="time-log-list" class="log-list"></ul>
+      </section>
+
+      <section id="exports" class="panel" aria-labelledby="exports-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">04 · Backup & recap</p>
+            <h2 id="exports-title">One-click exports</h2>
+          </div>
+        </div>
+        <p class="lede">
+          Download a CSV of the pipeline, copy a standup or weekly recap, or move the whole cockpit with a JSON backup.
+        </p>
+        <div class="export-actions">
+          <button type="button" id="export-csv">Export applications CSV</button>
+          <button type="button" id="copy-daily">Copy daily standup</button>
+          <button type="button" id="copy-weekly">Copy weekly recap</button>
+          <button type="button" id="export-json">Export JSON backup</button>
+          <label class="file-button">
+            Import JSON backup
+            <input id="import-json" type="file" accept="application/json,.json" />
+          </label>
+        </div>
+        <pre id="recap-preview" class="recap-preview" tabindex="0"></pre>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
